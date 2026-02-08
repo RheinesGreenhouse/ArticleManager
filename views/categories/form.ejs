@@ -1,0 +1,44 @@
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1"><%= mode === 'edit' ? 'Kategorie bearbeiten' : 'Kategorie erstellen' %></h1>
+    <p class="text-muted mb-0">Name, Beschreibung und Elternkategorie.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="/categories">Zurück</a>
+</div>
+
+<hr class="my-4" />
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" action="<%= mode === 'edit' ? ('/categories/' + category.id) : '/categories' %>" class="vstack gap-3">
+      <div>
+        <label class="form-label" for="name">Name</label>
+        <input class="form-control" id="name" name="name" value="<%= category.name || '' %>" required />
+      </div>
+
+      <div>
+        <label class="form-label" for="description">Beschreibung</label>
+        <textarea class="form-control" id="description" name="description" rows="4"><%= category.description || '' %></textarea>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12 col-md-8">
+          <label class="form-label" for="parent_id">Elternkategorie</label>
+          <select class="form-select" id="parent_id" name="parent_id">
+            <option value="">(keine)</option>
+            <% (categories || []).forEach(c => { %>
+              <option value="<%= c.id %>" <%= (category.parent_id === c.id ? 'selected' : '') %>><%= c.label || c.name %></option>
+            <% }) %>
+          </select>
+          <div class="form-text">Für Unterkategorien hier die übergeordnete Kategorie wählen.</div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Speichern</button>
+        <a class="btn btn-outline-secondary" href="/categories">Abbrechen</a>
+      </div>
+    </form>
+  </div>
+</div>
+

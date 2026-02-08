@@ -1,0 +1,52 @@
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1">CSV Import</h1>
+    <p class="text-muted mb-0">Importiere Artikel aus einer CSV-Datei (mit Vorschau).</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="/">Zurück</a>
+</div>
+
+<hr class="my-4" />
+
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card">
+      <div class="card-body">
+        <form method="post" action="/csv/import/analyze" enctype="multipart/form-data" class="vstack gap-3">
+          <div>
+            <label class="form-label" for="csvfile">CSV-Datei</label>
+            <input class="form-control" id="csvfile" type="file" name="file" accept=".csv,text/csv" required />
+            <div class="form-text">
+              Wir versuchen Delimiter/Format automatisch zu erkennen (z.B. <code>;</code> wie in deiner Datei).
+              Danach kannst du im nächsten Schritt die Felder manuell zuordnen.
+            </div>
+          </div>
+          <div>
+            <label class="form-label" for="format">CSV-Format</label>
+            <select class="form-select" id="format" name="format">
+              <option value="auto" selected>Automatisch erkennen</option>
+              <option value="table">Tabelle (erste Zeile = Header)</option>
+              <option value="transposed">Transponiert (1. Spalte = Feldnamen, jede weitere Spalte = Artikel)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit">Vorschau anzeigen</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card border-greenhouse">
+      <div class="card-body">
+        <h2 class="h5">Hinweise</h2>
+        <ul class="text-muted mb-0">
+          <li>Du wählst im nächsten Schritt, welche CSV-Spalte z.B. <b>Artikelname</b>, <b>Preis</b> und <b>Kategorie</b> ist.</li>
+          <li>Update erfolgt über Kombination <code>Artikelname</code> + <code>Kategorie</code>.</li>
+          <li>Preis wird auch mit Komma erkannt (z.B. <code>12,990</code>).</li>
+          <li>Kategorien können optional als Pfad importiert werden (z.B. <code>Hanf &gt; Seeds</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,61 @@
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1">CSV Vorschau</h1>
+    <p class="text-muted mb-0">Bitte prüfe die Daten vor dem Import.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="/csv/import">Zurück</a>
+</div>
+
+<hr class="my-4" />
+
+<% if (errors && errors.length) { %>
+  <div class="alert alert-danger">
+    <div class="fw-semibold mb-2">Fehler gefunden</div>
+    <ul class="mb-0">
+      <% errors.forEach(e => { %>
+        <li><%= e %></li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>Beschreibung</th>
+          <th class="text-end">Preis</th>
+          <th>Kategorie</th>
+          <th>Bild</th>
+          <th class="text-center">Aktiv</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!rows || !rows.length) { %>
+          <tr><td class="text-muted" colspan="6">Keine Zeilen gefunden.</td></tr>
+        <% } %>
+        <% (rows || []).forEach(r => { %>
+          <tr>
+            <td class="fw-semibold"><%= r.name %></td>
+            <td class="text-muted"><%= r.description %></td>
+            <td class="text-end"><%= r.price %></td>
+            <td><%= r.category %></td>
+            <td class="text-muted"><%= r.image_path %></td>
+            <td class="text-center"><%= r.active %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<form method="post" action="/csv/import/apply" class="mt-3 d-flex gap-2">
+  <input type="hidden" name="rows_json" value="<%= rowsJsonEncoded || encodeURIComponent(JSON.stringify(rows || [])) %>" />
+  <button class="btn btn-primary" type="submit" <%= (errors && errors.length) ? 'disabled' : '' %>>
+    Import ausführen
+  </button>
+  <a class="btn btn-outline-secondary" href="/csv/import">Abbrechen</a>
+</form>
+

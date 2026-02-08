@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title || 'CSV Feldzuordnung' %> - Greenhouse</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+  </head>
+  <body class="bg-body-tertiary">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-greenhouse shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-semibold" href="/">Greenhouse</a>
+        <div class="d-flex align-items-center gap-2">
+          <a class="btn btn-outline-light btn-sm" href="/csv/import">Zurück</a>
+          <form method="post" action="/logout" class="m-0">
+            <button class="btn btn-outline-light btn-sm" type="submit">Logout</button>
+          </form>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+          <h1 class="h3 mb-1">CSV Feldzuordnung</h1>
+          <p class="text-muted mb-0">
+            Format: <b><%= format %></b>, Delimiter: <b><%= delimiter %></b>,
+            Zeilen: <b><%= counts.rows %></b>, Spalten: <b><%= counts.cols %></b>
+          </p>
+        </div>
+      </div>
+
+      <hr class="my-4" />
+
+      <div class="row g-3">
+        <div class="col-12 col-lg-5">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h2 class="h5">Zuordnung</h2>
+              <form method="post" action="/csv/import/apply" class="vstack gap-3">
+                <div>
+                  <label class="form-label" for="nameCol">Artikelname (Pflicht)</label>
+                  <select class="form-select" id="nameCol" name="nameCol" required>
+                    <option value="">(bitte auswählen)</option>
+                    <% headers.forEach(h => { %>
+                      <option value="<%= h %>" <%= (defaultMapping.nameCol === h ? 'selected' : '') %>><%= h %></option>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="form-label" for="priceCol">Preis (Pflicht)</label>
+                  <select class="form-select" id="priceCol" name="priceCol" required>
+                    <option value="">(bitte auswählen)</option>
+                    <% headers.forEach(h => { %>
+                      <option value="<%= h %>" <%= (defaultMapping.priceCol === h ? 'selected' : '') %>><%= h %></option>
+                    <% }) %>
+                  </select>
+                  <div class="form-text">Komma-Zahlen wie <code>12,990</code> werden automatisch erkannt.</div>
+                </div>
+
+                <div>
+                  <label class="form-label" for="purchasePriceCol">Einkaufspreis</label>
+                  <select class="form-select" id="purchasePriceCol" name="purchasePriceCol">
+                    <option value="">(keine)</option>
+                    <% headers.forEach(h => { %>
+                      <option value="<%= h %>" <%= (defaultMapping.purchasePriceCol === h ? 'selected' : '') %>><%= h %></option>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="form-label" for="categoryCol">Kategorie</label>
+                  <select class="form-select" id="categoryCol" name="categoryCol">
+                    <option value="">(keine)</option>
+                    <% headers.forEach(h => { %>
+                      <option value="<%= h %>" <%= (defaultMapping.categoryCol === h ? 'selected' : '') %>><%= h %></option>
+                    <% }) %>
+                  </select>
+                  <div class="form-text">Optional als Pfad: <code>Parent &gt; Child</code> (erstellt Unterkategorien).</div>
+                </div>
+
+                <div>
+                  <label class="form-label" for="descriptionCol">Beschreibung</label>
+                  <select class="form-select" id="descriptionCol" name="descriptionCol">
+                    <option value="">(keine)</option>
+                    <% headers.forEach(h => { %>
+                      <option value="<%= h %>" <%= (defaultMapping.descriptionCol === h ? 'selected' : '') %>><%= h %></option>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="form-label" for="imageCol">Bild (URL oder /uploads/...)</label>
+                  <select class="form-select" id="imageCol" name="imageCol">
+                    <option value="">(keins)</option>
+                    <% headers.forEach(h => { %>
+                      <option value="<%= h %>" <%= (defaultMapping.imageCol === h ? 'selected' : '') %>><%= h %></option>
+                    <% }) %>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="form-label" for="activeCol">Aktiv (Spalte) oder Konstant</label>
+                  <select class="form-select" id="activeCol" name="activeCol">
+                    <option value="">(keine Spalte)</option>
+                    <% headers.forEach(h => { %>
+                      <option value="<%= h %>" <%= (defaultMapping.activeCol === h ? 'selected' : '') %>><%= h %></option>
+                    <% }) %>
+                  </select>
+                  <div class="mt-2">
+                    <label class="form-label" for="activeConst">Aktiv (Konstantwert, z.B. 1)</label>
+                    <input class="form-control" id="activeConst" name="activeConst" placeholder="leer = aus Spalte oder standardmäßig aktiv" />
+                  </div>
+                </div>
+
+                <button class="btn btn-primary" type="submit">Import ausführen</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h2 class="h5">Vorschau (erste <%= sample.length %> Zeilen)</h2>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <% headers.slice(0, 6).forEach(h => { %>
+                        <th><%= h %></th>
+                      <% }) %>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% if (!sample.length) { %>
+                      <tr><td class="text-muted" colspan="6">Keine Daten.</td></tr>
+                    <% } %>
+                    <% sample.forEach(r => { %>
+                      <tr>
+                        <% headers.slice(0, 6).forEach(h => { %>
+                          <td class="text-muted"><%= (r[h] || '').toString().slice(0, 60) %></td>
+                        <% }) %>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+              <% if (headers.length > 6) { %>
+                <div class="form-text mt-2">Es werden nur die ersten 6 Spalten gezeigt (insgesamt <%= headers.length %>).</div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
+

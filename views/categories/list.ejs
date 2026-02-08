@@ -1,0 +1,42 @@
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+  <div>
+    <h1 class="h3 mb-1">Kategorien</h1>
+    <p class="text-muted mb-0">Verschachtelte Kategorien für Artikelgruppen.</p>
+  </div>
+  <a class="btn btn-primary" href="/categories/new">Neue Kategorie</a>
+</div>
+
+<hr class="my-4" />
+
+<% function renderNode(node, depth) { %>
+  <div class="category-node d-flex align-items-start justify-content-between py-2 border-bottom">
+    <div class="me-3 min-width-0 flex-grow-1">
+      <div class="fw-semibold" style="padding-left:<%= depth * 18 %>px">
+        <%= node.name %>
+      </div>
+      <% if (node.description) { %>
+        <div class="text-muted small text-truncate" style="padding-left:<%= depth * 18 %>px; max-width: 100%;"><%= node.description %></div>
+      <% } %>
+    </div>
+    <div class="category-actions d-flex gap-2 flex-shrink-0">
+      <a class="btn btn-sm btn-outline-secondary" href="/categories/<%= node.id %>/edit">Bearbeiten</a>
+      <form method="post" action="/categories/<%= node.id %>/delete" class="m-0" onsubmit="return confirm('Kategorie wirklich löschen? Unterkategorien werden zu Hauptkategorien.');">
+        <button class="btn btn-sm btn-outline-danger" type="submit">Löschen</button>
+      </form>
+    </div>
+  </div>
+
+  <% if (node.children && node.children.length) { %>
+    <% node.children.forEach(child => renderNode(child, depth + 1)); %>
+  <% } %>
+<% } %>
+
+<div class="card">
+  <div class="card-body">
+    <% if (!tree || !tree.length) { %>
+      <p class="text-muted mb-0">Noch keine Kategorien vorhanden.</p>
+    <% } else { %>
+      <% tree.forEach(n => renderNode(n, 0)); %>
+    <% } %>
+  </div>
+</div>
